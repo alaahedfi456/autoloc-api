@@ -5,10 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.service.IVehiculeService;
 
 import java.util.List;
@@ -28,8 +29,8 @@ public class VehiculeController {
             @ApiResponse(responseCode = "201", description = "Véhicule créé avec succès"),
             @ApiResponse(responseCode = "400", description = "Données de véhicule invalides")
     })
-    public Vehicule create(@RequestBody Vehicule vehicule) {
-        return vehiculeService.create(vehicule);
+    public VehiculeDTO create(@Valid @RequestBody VehiculeDTO vehiculeDTO) {
+        return vehiculeService.create(vehiculeDTO);
     }
 
     @GetMapping("/{id}")
@@ -38,14 +39,14 @@ public class VehiculeController {
             @ApiResponse(responseCode = "200", description = "Véhicule trouvé"),
             @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     })
-    public Vehicule findById(@Parameter(description = "Identifiant du véhicule") @PathVariable Long id) {
+    public VehiculeDTO findById(@Parameter(description = "Identifiant du véhicule") @PathVariable Long id) {
         return vehiculeService.findById(id);
     }
 
     @GetMapping
     @Operation(summary = "Lister les véhicules")
     @ApiResponse(responseCode = "200", description = "Liste des véhicules récupérée avec succès")
-    public List<Vehicule> findAll() {
+    public List<VehiculeDTO> findAll() {
         return vehiculeService.findAll();
     }
 
@@ -56,10 +57,10 @@ public class VehiculeController {
             @ApiResponse(responseCode = "400", description = "Données invalides"),
             @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     })
-    public Vehicule update(
+    public VehiculeDTO update(
             @Parameter(description = "Identifiant du véhicule") @PathVariable Long id,
-            @RequestBody Vehicule vehicule) {
-        return vehiculeService.update(id, vehicule);
+            @Valid @RequestBody VehiculeDTO vehiculeDTO) {
+        return vehiculeService.update(id, vehiculeDTO);
     }
 
     @DeleteMapping("/{id}")

@@ -5,10 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.dto.EquipementDTO;
 import tn.esprit.autoloc.service.IEquipementService;
 
 import java.util.List;
@@ -28,8 +29,8 @@ public class EquipementController {
             @ApiResponse(responseCode = "201", description = "Équipement créé avec succès"),
             @ApiResponse(responseCode = "400", description = "Données d'équipement invalides")
     })
-    public Equipement create(@RequestBody Equipement equipement) {
-        return equipementService.create(equipement);
+    public EquipementDTO create(@Valid @RequestBody EquipementDTO equipementDTO) {
+        return equipementService.create(equipementDTO);
     }
 
     @GetMapping("/{id}")
@@ -38,14 +39,14 @@ public class EquipementController {
             @ApiResponse(responseCode = "200", description = "Équipement trouvé"),
             @ApiResponse(responseCode = "404", description = "Équipement introuvable")
     })
-    public Equipement findById(@Parameter(description = "Identifiant de l'équipement") @PathVariable Long id) {
+    public EquipementDTO findById(@Parameter(description = "Identifiant de l'équipement") @PathVariable Long id) {
         return equipementService.findById(id);
     }
 
     @GetMapping
     @Operation(summary = "Lister les équipements")
     @ApiResponse(responseCode = "200", description = "Liste des équipements récupérée avec succès")
-    public List<Equipement> findAll() {
+    public List<EquipementDTO> findAll() {
         return equipementService.findAll();
     }
 
@@ -56,10 +57,10 @@ public class EquipementController {
             @ApiResponse(responseCode = "400", description = "Données invalides"),
             @ApiResponse(responseCode = "404", description = "Équipement introuvable")
     })
-    public Equipement update(
+    public EquipementDTO update(
             @Parameter(description = "Identifiant de l'équipement") @PathVariable Long id,
-            @RequestBody Equipement equipement) {
-        return equipementService.update(id, equipement);
+            @Valid @RequestBody EquipementDTO equipementDTO) {
+        return equipementService.update(id, equipementDTO);
     }
 
     @DeleteMapping("/{id}")

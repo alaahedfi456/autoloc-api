@@ -5,10 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.dto.EmployeDTO;
 import tn.esprit.autoloc.service.IEmployeService;
 
 import java.util.List;
@@ -28,8 +29,8 @@ public class EmployeController {
             @ApiResponse(responseCode = "201", description = "Employé créé avec succès"),
             @ApiResponse(responseCode = "400", description = "Données d'employé invalides")
     })
-    public Employe create(@RequestBody Employe employe) {
-        return employeService.create(employe);
+    public EmployeDTO create(@Valid @RequestBody EmployeDTO employeDTO) {
+        return employeService.create(employeDTO);
     }
 
     @GetMapping("/{id}")
@@ -38,14 +39,14 @@ public class EmployeController {
             @ApiResponse(responseCode = "200", description = "Employé trouvé"),
             @ApiResponse(responseCode = "404", description = "Employé introuvable")
     })
-    public Employe findById(@Parameter(description = "Identifiant de l'employé") @PathVariable Long id) {
+    public EmployeDTO findById(@Parameter(description = "Identifiant de l'employé") @PathVariable Long id) {
         return employeService.findById(id);
     }
 
     @GetMapping
     @Operation(summary = "Lister les employés")
     @ApiResponse(responseCode = "200", description = "Liste des employés récupérée avec succès")
-    public List<Employe> findAll() {
+    public List<EmployeDTO> findAll() {
         return employeService.findAll();
     }
 
@@ -56,10 +57,10 @@ public class EmployeController {
             @ApiResponse(responseCode = "400", description = "Données invalides"),
             @ApiResponse(responseCode = "404", description = "Employé introuvable")
     })
-    public Employe update(
+    public EmployeDTO update(
             @Parameter(description = "Identifiant de l'employé") @PathVariable Long id,
-            @RequestBody Employe employe) {
-        return employeService.update(id, employe);
+            @Valid @RequestBody EmployeDTO employeDTO) {
+        return employeService.update(id, employeDTO);
     }
 
     @DeleteMapping("/{id}")

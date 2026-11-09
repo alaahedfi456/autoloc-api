@@ -3,7 +3,9 @@ package tn.esprit.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.dto.AgenceDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
@@ -13,36 +15,41 @@ import java.util.List;
 public class AgenceServiceImpl implements IAgenceService {
 
     private final IAgenceRepository agenceRepository;
+    private final AgenceMapper agenceMapper;
 
     @Override
-    public Agence create(Agence agence) {
-        if (agence.getIdAgence() != null) {
+    public AgenceDTO create(AgenceDTO agenceDTO) {
+        if (agenceDTO.getIdAgence() != null) {
             throw new IllegalArgumentException("Une nouvelle agence ne doit pas avoir d'identifiant");
         }
-        validerAgence(agence);
-        return agenceRepository.save(agence);
+        validerAgence(agenceDTO);
+        Agence agence = agenceMapper.toEntity(agenceDTO);
+        Agence saved = agenceRepository.save(agence);
+        return agenceMapper.toDto(saved);
     }
 
     @Override
-    public Agence findById(Long id) {
-        return agenceRepository.findById(id)
+    public AgenceDTO findById(Long id) {
+        Agence agence = agenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", id));
+        return agenceMapper.toDto(agence);
     }
 
     @Override
-    public List<Agence> findAll() {
-        return agenceRepository.findAll();
+    public List<AgenceDTO> findAll() {
+        return agenceRepository.findAll().stream()
+                .map(agenceMapper::toDto)
+                .toList();
     }
 
     @Override
-    public Agence update(Long id, Agence agence) {
-        validerAgence(agence);
-        Agence existant = findById(id);
-        existant.setNom(agence.getNom());
-        existant.setVille(agence.getVille());
-        existant.setAdresse(agence.getAdresse());
-        existant.setTelephone(agence.getTelephone());
-        return agenceRepository.save(existant);
+    public AgenceDTO update(Long id, AgenceDTO agenceDTO) {
+        validerAgence(agenceDTO);
+        Agence existant = agenceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", id));
+        agenceMapper.updateEntity(agenceDTO, existant);
+        Agence saved = agenceRepository.save(existant);
+        return agenceMapper.toDto(saved);
     }
 
     @Override
@@ -53,8 +60,8 @@ public class AgenceServiceImpl implements IAgenceService {
         agenceRepository.deleteById(id);
     }
 
-    private void validerAgence(Agence agence) {
-        if (agence.getNom() == null || agence.getNom().trim().isEmpty()) {
+    private void validerAgence(AgenceDTO agenceDTO) {
+        if (agenceDTO.getNom() == null || agenceDTO.getNom().trim().isEmpty()) {
             throw new IllegalArgumentException("Le nom de l'agence est obligatoire");
         }
     }

@@ -3,7 +3,9 @@ package tn.esprit.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.dto.ContratDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.ContratMapper;
 import tn.esprit.autoloc.repository.IContratRepository;
 
 import java.math.BigDecimal;
@@ -14,35 +16,44 @@ import java.util.List;
 public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
+    private final ContratMapper contratMapper;
 
     @Override
-    public Contrat create(Contrat contrat) {
-        if (contrat.getIdContrat() != null) {
+    public ContratDTO create(ContratDTO contratDTO) {
+        if (contratDTO.getIdContrat() != null) {
             throw new IllegalArgumentException("Un nouveau contrat ne doit pas avoir d'identifiant");
         }
-        validerContrat(contrat);
-        return contratRepository.save(contrat);
+        validerContrat(contratDTO);
+        Contrat contrat = contratMapper.toEntity(contratDTO);
+        if (contrat.getPaiements() != null) {
+            contrat.getPaiements().forEach(p -> p.setContrat(contrat));
+        }
+        Contrat saved = contratRepository.save(contrat);
+        return contratMapper.toDto(saved);
     }
 
     @Override
-    public Contrat findById(Long id) {
-        return contratRepository.findById(id)
+    public ContratDTO findById(Long id) {
+        Contrat contrat = contratRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", id));
+        return contratMapper.toDto(contrat);
     }
 
     @Override
-    public List<Contrat> findAll() {
-        return contratRepository.findAll();
+    public List<ContratDTO> findAll() {
+        return contratRepository.findAll().stream()
+                .map(contratMapper::toDto)
+                .toList();
     }
 
     @Override
-    public Contrat update(Long id, Contrat contrat) {
-        validerContrat(contrat);
-        Contrat existant = findById(id);
-        existant.setDateSignature(contrat.getDateSignature());
-        existant.setMontantTotal(contrat.getMontantTotal());
-        existant.setValide(contrat.isValide());
-        return contratRepository.save(existant);
+    public ContratDTO update(Long id, ContratDTO contratDTO) {
+        validerContrat(contratDTO);
+        Contrat existant = contratRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Contrat", id));
+        contratMapper.updateEntity(contratDTO, existant);
+        Contrat saved = contratRepository.save(existant);
+        return contratMapper.toDto(saved);
     }
 
     @Override
@@ -53,8 +64,8 @@ public class ContratServiceImpl implements IContratService {
         contratRepository.deleteById(id);
     }
 
-    private void validerContrat(Contrat contrat) {
-        if (contrat.getMontantTotal() != null && contrat.getMontantTotal().compareTo(BigDecimal.ZERO) < 0) {
+    private void validerContrat(ContratDTO contratDTO) {
+        if (contratDTO.getMontantTotal() != null && contratDTO.getMontantTotal().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Le montant total du contrat ne peut pas être négatif");
         }
     }

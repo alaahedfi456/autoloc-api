@@ -5,10 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.dto.ClientDTO;
 import tn.esprit.autoloc.service.IClientService;
 
 import java.util.List;
@@ -28,8 +29,8 @@ public class ClientController {
             @ApiResponse(responseCode = "201", description = "Client créé avec succès"),
             @ApiResponse(responseCode = "400", description = "Données de client invalides")
     })
-    public Client create(@RequestBody Client client) {
-        return clientService.create(client);
+    public ClientDTO create(@Valid @RequestBody ClientDTO clientDTO) {
+        return clientService.create(clientDTO);
     }
 
     @GetMapping("/{id}")
@@ -38,14 +39,14 @@ public class ClientController {
             @ApiResponse(responseCode = "200", description = "Client trouvé"),
             @ApiResponse(responseCode = "404", description = "Client introuvable")
     })
-    public Client findById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
+    public ClientDTO findById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
         return clientService.findById(id);
     }
 
     @GetMapping
     @Operation(summary = "Lister les clients")
     @ApiResponse(responseCode = "200", description = "Liste des clients récupérée avec succès")
-    public List<Client> findAll() {
+    public List<ClientDTO> findAll() {
         return clientService.findAll();
     }
 
@@ -56,10 +57,10 @@ public class ClientController {
             @ApiResponse(responseCode = "400", description = "Données invalides"),
             @ApiResponse(responseCode = "404", description = "Client introuvable")
     })
-    public Client update(
+    public ClientDTO update(
             @Parameter(description = "Identifiant du client") @PathVariable Long id,
-            @RequestBody Client client) {
-        return clientService.update(id, client);
+            @Valid @RequestBody ClientDTO clientDTO) {
+        return clientService.update(id, clientDTO);
     }
 
     @DeleteMapping("/{id}")

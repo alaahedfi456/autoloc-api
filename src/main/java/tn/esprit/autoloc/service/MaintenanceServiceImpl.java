@@ -3,8 +3,12 @@ package tn.esprit.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.MaintenanceDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.MaintenanceMapper;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.util.List;
 
@@ -13,36 +17,44 @@ import java.util.List;
 public class MaintenanceServiceImpl implements IMaintenanceService {
 
     private final IMaintenanceRepository maintenanceRepository;
+    private final IVehiculeRepository vehiculeRepository;
+    private final MaintenanceMapper maintenanceMapper;
 
     @Override
-    public Maintenance create(Maintenance maintenance) {
-        if (maintenance.getIdMaintenance() != null) {
+    public MaintenanceDTO create(MaintenanceDTO maintenanceDTO) {
+        if (maintenanceDTO.getIdMaintenance() != null) {
             throw new IllegalArgumentException("Une nouvelle maintenance ne doit pas avoir d'identifiant");
         }
-        validerMaintenance(maintenance);
-        return maintenanceRepository.save(maintenance);
+        validerMaintenance(maintenanceDTO);
+        Maintenance maintenance = maintenanceMapper.toEntity(maintenanceDTO);
+        rattacherVehicule(maintenanceDTO, maintenance);
+        Maintenance saved = maintenanceRepository.save(maintenance);
+        return maintenanceMapper.toDto(saved);
     }
 
     @Override
-    public Maintenance findById(Long id) {
-        return maintenanceRepository.findById(id)
+    public MaintenanceDTO findById(Long id) {
+        Maintenance maintenance = maintenanceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
+        return maintenanceMapper.toDto(maintenance);
     }
 
     @Override
-    public List<Maintenance> findAll() {
-        return maintenanceRepository.findAll();
+    public List<MaintenanceDTO> findAll() {
+        return maintenanceRepository.findAll().stream()
+                .map(maintenanceMapper::toDto)
+                .toList();
     }
 
     @Override
-    public Maintenance update(Long id, Maintenance maintenance) {
-        validerMaintenance(maintenance);
-        Maintenance existant = findById(id);
-        existant.setDateDebut(maintenance.getDateDebut());
-        existant.setDateFin(maintenance.getDateFin());
-        existant.setDescription(maintenance.getDescription());
-        existant.setVehicule(maintenance.getVehicule());
-        return maintenanceRepository.save(existant);
+    public MaintenanceDTO update(Long id, MaintenanceDTO maintenanceDTO) {
+        validerMaintenance(maintenanceDTO);
+        Maintenance existant = maintenanceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
+        maintenanceMapper.updateEntity(maintenanceDTO, existant);
+        rattacherVehicule(maintenanceDTO, existant);
+        Maintenance saved = maintenanceRepository.save(existant);
+        return maintenanceMapper.toDto(saved);
     }
 
     @Override
@@ -53,10 +65,21 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         maintenanceRepository.deleteById(id);
     }
 
-    private void validerMaintenance(Maintenance maintenance) {
-        if (maintenance.getDateDebut() != null && maintenance.getDateFin() != null
-                && maintenance.getDateFin().isBefore(maintenance.getDateDebut())) {
+    private void validerMaintenance(MaintenanceDTO maintenanceDTO) {
+        if (maintenanceDTO.getDateDebut() != null && maintenanceDTO.getDateFin() != null
+                && maintenanceDTO.getDateFin().isBefore(maintenanceDTO.getDateDebut())) {
             throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début");
+        }
+    }
+
+    private void rattacherVehicule(MaintenanceDTO dto, Maintenance entity) {
+        Long idVehicule = dto.getIdVehicule();
+        if (idVehicule != null) {
+            Vehicule vehicule = vehiculeRepository.findById(idVehicule)
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicule", idVehicule));
+            entity.setVehicule(vehicule);
+        } else if (dto.getVehicule() == null) {
+            entity.setVehicule(null);
         }
     }
 }

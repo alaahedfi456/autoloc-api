@@ -1,9 +1,10 @@
 package tn.esprit.autoloc.service;
 
+import tn.esprit.autoloc.dto.PaiementDTO;
+
 import java.util.List;
-import tn.esprit.autoloc.domain.Paiement;
 
 public interface IPaiementService {
-    Paiement findById(Long id);
-    List<Paiement> findAll();
+    PaiementDTO findById(Long id);
+    List<PaiementDTO> findAll();
 }

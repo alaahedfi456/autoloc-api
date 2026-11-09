@@ -15,6 +15,7 @@ import tn.esprit.autoloc.service.IPaiementService;
 
 import static org.hamcrest.Matchers.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -72,7 +73,7 @@ class Atelier5ControllerTests {
     @Test
     @DisplayName("POST /contrats avec IllegalArgumentException doit renvoyer HTTP 400 Bad Request")
     void testPostContratInvalide_Renvoie400() throws Exception {
-        when(contratService.create(any()))
+        lenient().when(contratService.create(any()))
                 .thenThrow(new IllegalArgumentException("Le montant total du contrat ne peut pas être négatif"));
 
         String payload = "{\"dateSignature\":\"2026-11-02\",\"montantTotal\":-50.00,\"valide\":true}";
