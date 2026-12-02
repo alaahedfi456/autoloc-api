@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.MaintenanceDTO;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.service.IMaintenanceService;
 
 import java.util.List;
@@ -72,5 +73,18 @@ public class MaintenanceController {
     })
     public void deleteById(@Parameter(description = "Identifiant de la maintenance") @PathVariable Long id) {
         maintenanceService.deleteById(id);
+    }
+
+    @PutMapping("/affecter-vehicule")
+    @Operation(summary = "Affecter une maintenance à un véhicule par description et immatriculation")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Maintenance affectée au véhicule avec succès"),
+            @ApiResponse(responseCode = "400", description = "Paramètres invalides"),
+            @ApiResponse(responseCode = "404", description = "Maintenance ou véhicule introuvable")
+    })
+    public VehiculeDTO affecterMaintenanceAvehicule(
+            @Parameter(description = "Description de la maintenance") @RequestParam String description,
+            @Parameter(description = "Immatriculation du véhicule") @RequestParam String immatriculation) {
+        return maintenanceService.affecterMaintenanceAvehicule(description, immatriculation);
     }
 }

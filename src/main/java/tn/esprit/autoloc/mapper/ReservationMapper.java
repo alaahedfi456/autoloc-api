@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.dto.ReservationDTO;
+import tn.esprit.autoloc.dto.ReservationResponseDTO;
 
 @Component
 @RequiredArgsConstructor
@@ -18,6 +19,21 @@ public class ReservationMapper {
             return null;
         }
         ReservationDTO dto = new ReservationDTO();
+        dto.setIdReservation(entity.getIdReservation());
+        dto.setDateDebut(entity.getDateDebut());
+        dto.setDateFin(entity.getDateFin());
+        dto.setStatut(entity.getStatut());
+        dto.setClient(clientMapper.toDto(entity.getClient()));
+        dto.setVehicule(vehiculeMapper.toDto(entity.getVehicule()));
+        dto.setContrat(contratMapper.toDto(entity.getContrat()));
+        return dto;
+    }
+
+    public ReservationResponseDTO toResponseDto(Reservation entity) {
+        if (entity == null) {
+            return null;
+        }
+        ReservationResponseDTO dto = new ReservationResponseDTO();
         dto.setIdReservation(entity.getIdReservation());
         dto.setDateDebut(entity.getDateDebut());
         dto.setDateFin(entity.getDateFin());

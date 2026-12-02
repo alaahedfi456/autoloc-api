@@ -145,6 +145,14 @@ class MapperUnitTests {
         assertThat(dto.getClient()).isNotNull();
         assertThat(dto.getVehicule()).isNotNull();
         assertThat(dto.getContrat()).isNotNull();
+
+        ReservationResponseDTO responseDto = reservationMapper.toResponseDto(res);
+        assertThat(responseDto).isNotNull();
+        assertThat(responseDto.getIdReservation()).isEqualTo(1L);
+        assertThat(responseDto.getClient()).isNotNull();
+        assertThat(responseDto.getVehicule()).isNotNull();
+        assertThat(responseDto.getContrat()).isNotNull();
+        assertThat(reservationMapper.toResponseDto(null)).isNull();
     }
 
     @Test

@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
@@ -69,6 +70,34 @@ public class VehiculeServiceImpl implements IVehiculeService {
             throw new ResourceNotFoundException("Vehicule", id);
         }
         vehiculeRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement) {
+        if (idVehicule == null) {
+            throw new IllegalArgumentException("L'identifiant du véhicule est obligatoire");
+        }
+        if (idEquipement == null) {
+            throw new IllegalArgumentException("L'identifiant de l'équipement est obligatoire");
+        }
+
+        Vehicule vehicule = vehiculeRepository.findById(idVehicule)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", idVehicule));
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
+
+        if (vehicule.getEquipements() == null) {
+            vehicule.setEquipements(new ArrayList<>());
+        }
+        boolean dejaAffecte = vehicule.getEquipements().stream()
+                .anyMatch(eq -> idEquipement.equals(eq.getIdEquipement()));
+        if (!dejaAffecte) {
+            vehicule.getEquipements().add(equipement);
+        }
+
+        Vehicule saved = vehiculeRepository.save(vehicule);
+        return vehiculeMapper.toDto(saved);
     }
 
     private void validerVehicule(VehiculeDTO vehiculeDTO) {

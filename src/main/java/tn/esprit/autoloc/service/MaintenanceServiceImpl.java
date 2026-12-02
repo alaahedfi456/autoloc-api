@@ -2,11 +2,15 @@ package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.dto.MaintenanceDTO;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.MaintenanceMapper;
+import tn.esprit.autoloc.mapper.VehiculeMapper;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
@@ -19,6 +23,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     private final IMaintenanceRepository maintenanceRepository;
     private final IVehiculeRepository vehiculeRepository;
     private final MaintenanceMapper maintenanceMapper;
+    private final VehiculeMapper vehiculeMapper;
 
     @Override
     public MaintenanceDTO create(MaintenanceDTO maintenanceDTO) {
@@ -63,6 +68,41 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
             throw new ResourceNotFoundException("Maintenance", id);
         }
         maintenanceRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation) {
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException("La description de la maintenance est obligatoire");
+        }
+        if (immatriculation == null || immatriculation.isBlank()) {
+            throw new IllegalArgumentException("L'immatriculation du véhicule est obligatoire");
+        }
+
+        String desc = description.trim();
+        String immat = immatriculation.trim();
+
+        Vehicule vehicule = vehiculeRepository.findByImmatriculationIgnoreCase(immat)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Vehicule introuvable avec l'immatriculation '" + immat + "'"));
+
+        List<Maintenance> maintenances = maintenanceRepository.findByDescriptionIgnoreCaseAndVehiculeIsNull(desc);
+        if (maintenances.isEmpty()) {
+            maintenances = maintenanceRepository.findByDescriptionIgnoreCase(desc);
+        }
+        if (maintenances.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "Maintenance introuvable avec la description '" + desc + "'");
+        }
+
+        Maintenance maintenance = maintenances.get(0);
+        maintenance.setVehicule(vehicule);
+        vehicule.setStatut(StatutVehicule.MAINTENANCE);
+
+        Vehicule savedVehicule = vehiculeRepository.save(vehicule);
+        maintenanceRepository.save(maintenance);
+        return vehiculeMapper.toDto(savedVehicule);
     }
 
     private void validerMaintenance(MaintenanceDTO maintenanceDTO) {
